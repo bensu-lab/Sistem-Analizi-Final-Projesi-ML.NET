@@ -1,0 +1,62 @@
+@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Araç Bakım Risk Paneli";
+    var highRisk = Model.BakimGerekliMi || Model.RiskYuzdesi >= 70;
+    var mediumRisk = !highRisk && Model.RiskYuzdesi >= 40;
+    var riskClass = highRisk ? "risk-high" : mediumRisk ? "risk-medium" : "risk-low";
+    var status = highRisk ? "Bakım zamanı yaklaşıyor" : mediumRisk ? "Yakın takip önerilir" : "Aracınız iyi durumda";
+    var icon = highRisk ? "bi-exclamation-triangle-fill" : mediumRisk ? "bi-eye-fill" : "bi-check-circle-fill";
+    var gaugeValue = Math.Clamp(Model.RiskYuzdesi, 0, 100).ToString("0.#", System.Globalization.CultureInfo.InvariantCulture);
+}
+
+<div class="page-shell">
+    <section class="intro-block enter" aria-labelledby="page-title">
+        <div class="eyebrow"><span class="eyebrow-dot"></span> Aracınız için akıllı bakım takibi</div>
+        <h1 id="page-title">Yola güvenle devam edin.</h1>
+        <p>Aracınızın kullanım bilgilerini paylaşın; bakım durumunuza uygun, anlaşılır bir öneri alın.</p>
+    </section>
+
+    <section class="steps-panel enter" aria-label="Nasıl çalışır?">
+        <div class="steps-heading"><span class="steps-icon"><i class="bi bi-stars"></i></span><div><h2>Nasıl çalışır?</h2><p>Birkaç bilgiyle aracınızın bakım durumunu öğrenin.</p></div></div>
+        <div class="steps-grid">
+            <div class="step-item"><span class="step-number">01</span><div><h3>Aracını tanıt</h3><p>Kilometre ve yaş bilgilerini gir.</p></div></div>
+            <div class="step-item"><span class="step-number">02</span><div><h3>Sürüşünü paylaş</h3><p>Kullanım ve yol koşullarını seç.</p></div></div>
+            <div class="step-item"><span class="step-number">03</span><div><h3>Önerini al</h3><p>Riskini ve sana özel öneriyi gör.</p></div></div>
+        </div>
+    </section>
+
+    <div class="content-grid">
+        <section class="surface form-card enter" aria-labelledby="form-title">
+            <div class="card-heading"><span class="heading-icon"><i class="bi bi-car-front-fill"></i></span><div><h2 id="form-title">Araç bilgileri</h2><p>En doğru öneri için bilgileri doldurun.</p></div></div>
+            <form method="post">
+                <div class="field-grid">
+                    <div class="field"><label asp-for="Girdi.Kilometre">Toplam kilometre</label><div class="input-wrap"><input asp-for="Girdi.Kilometre" type="number" min="0" step="500" class="form-control" required /><span>km</span></div></div>
+                    <div class="field"><label asp-for="Girdi.SonBakimdanBeriKm">Son bakımdan beri</label><div class="input-wrap"><input asp-for="Girdi.SonBakimdanBeriKm" type="number" min="0" step="100" class="form-control" required /><span>km</span></div></div>
+                    <div class="field"><label asp-for="Girdi.AracYasi">Araç yaşı</label><div class="input-wrap"><input asp-for="Girdi.AracYasi" type="number" min="0" max="40" class="form-control" required /><span>yıl</span></div></div>
+                    <div class="field"><label asp-for="Girdi.KullanimTipi">Kullanım şekli</label><select asp-for="Girdi.KullanimTipi" class="form-select"><option value="SehirIci">Şehir içi</option><option value="Karma">Karma</option><option value="UzunYol">Uzun yol</option></select></div>
+                    <div class="field"><label asp-for="Girdi.SurusTarzi">Sürüş tarzı</label><select asp-for="Girdi.SurusTarzi" class="form-select"><option value="Sakin">Sakin</option><option value="Agresif">Hareketli</option></select></div>
+                    <div class="field"><label asp-for="Girdi.YolKosulu">Yol koşulları</label><select asp-for="Girdi.YolKosulu" class="form-select"><option value="DuzAsfalt">Düz asfalt</option><option value="Bozuk">Bozuk / dağlık</option></select></div>
+                </div>
+                <button type="submit" class="btn btn-tahmin"><span>Bakım durumumu öğren</span><i class="bi bi-arrow-right"></i></button>
+            </form>
+        </section>
+
+        @if (Model.TahminYapildi)
+        {
+            <section class="surface result-card @riskClass enter" aria-live="polite" aria-labelledby="result-title">
+                <div class="result-top"><div><span class="result-kicker">ARACINIZIN DURUMU</span><h2 id="result-title">@status</h2></div><span class="status-icon"><i class="bi @icon"></i></span></div>
+                <div class="gauge-area"><div class="risk-gauge" style="--risk: @gaugeValue%"><div class="gauge-inner"><strong>%@Model.RiskYuzdesi</strong><span>bakım riski</span></div></div><p>Bakım ihtimali değerlendirmesi</p></div>
+                <div class="recommendation"><span class="recommendation-icon"><i class="bi bi-lightbulb-fill"></i></span><div><h3>Size özel öneri</h3><p>@Model.TavsiyeNotu</p></div></div>
+            </section>
+        }
+        else
+        {
+            <section class="surface result-card result-empty enter" aria-labelledby="result-title">
+                <div class="empty-art"><span class="orbit orbit-one"></span><span class="orbit orbit-two"></span><span class="empty-car"><i class="bi bi-car-front-fill"></i></span><span class="spark spark-one">✦</span><span class="spark spark-two">✦</span></div>
+                <h2 id="result-title">Sonucunuz burada</h2><p>Bilgilerinizi girin, aracınızın bakım durumu ve öneriniz burada görünsün.</p>
+                <div class="empty-note"><i class="bi bi-shield-check"></i> Yolculuğunuz için iyi bir başlangıç</div>
+            </section>
+        }
+    </div>
+</div>
